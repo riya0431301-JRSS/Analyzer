@@ -1,0 +1,464 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HealthTrack | Patient Health Records Analyzer</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<!-- LOGIN -->
+<section id="authScreen" class="auth-screen">
+    <div class="auth-card">
+        <div class="brand-logo">✚</div>
+        <h1>HealthTrack</h1>
+        <p class="subtitle">Patient Health Records Analyzer</p>
+
+        <div class="auth-tabs">
+            <button id="loginTab" class="active" onclick="showAuth('login')">Login</button>
+            <button id="registerTab" onclick="showAuth('register')">Register</button>
+        </div>
+
+        <form id="loginForm">
+            <label>Email Address</label>
+            <input type="email" id="loginEmail" placeholder="Enter your email" required>
+            <label>Password</label>
+            <input type="password" id="loginPassword" placeholder="Enter password" required>
+            <button class="primary-btn full-btn" type="submit">Login to HealthTrack</button>
+        </form>
+
+        <form id="registerForm" class="hidden">
+            <label>Full Name</label>
+            <input type="text" id="registerName" placeholder="Enter your name" required>
+            <label>Email Address</label>
+            <input type="email" id="registerEmail" placeholder="Enter your email" required>
+            <label>Password</label>
+            <input type="password" id="registerPassword" minlength="6" placeholder="Minimum 6 characters" required>
+            <button class="primary-btn full-btn" type="submit">Create Account</button>
+        </form>
+        <p id="authMessage" class="message"></p>
+        <p class="auth-note">Demo application · Use fictional patient information only.</p>
+    </div>
+</section>
+
+<!-- MAIN APPLICATION -->
+<div id="appScreen" class="app hidden">
+
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <span class="brand-icon">✚</span>
+            <div>
+                <h2>HealthTrack</h2>
+                <small>Healthcare Analytics</small>
+            </div>
+        </div>
+
+        <p class="menu-label">MAIN MENU</p>
+
+        <nav>
+            <button class="nav-btn active" data-page="dashboard">▦ Dashboard</button>
+            <button class="nav-btn" data-page="addPatient">＋ Add Patient</button>
+            <button class="nav-btn" data-page="patients">♙ Patient Records</button>
+            <button class="nav-btn" data-page="analysis">⌁ Health Analysis</button>
+            <button class="nav-btn" data-page="analytics">▥ Analytics</button>
+            <button class="nav-btn" data-page="reports">▤ Reports</button>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="user-profile">
+                <div class="avatar" id="userAvatar">U</div>
+                <div>
+                    <strong id="sidebarUser">User</strong>
+                    <small>Administrator</small>
+                </div>
+            </div>
+            <button class="logout-btn" onclick="logout()">↪ Logout</button>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <div>
+                <h2 id="pageTitle">Dashboard</h2>
+                <p>Welcome to your healthcare management workspace.</p>
+            </div>
+            <div class="top-user">
+                <span class="status-dot"></span>
+                <span id="topUser">Administrator</span>
+            </div>
+        </header>
+
+        <!-- DASHBOARD -->
+        <section id="dashboard" class="page">
+            <div class="welcome-banner">
+                <div>
+                    <span class="eyebrow">HEALTHCARE OVERVIEW</span>
+                    <h2>Patient Health Dashboard</h2>
+                    <p>Monitor patient information and health indicators in one place.</p>
+                </div>
+                <div class="welcome-icon">✚</div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon blue">♙</div>
+                    <p>Total Patients</p>
+                    <h2 id="totalPatients">0</h2>
+                    <small>Registered records</small>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon green">♥</div>
+                    <p>Normal BMI</p>
+                    <h2 id="normalPatients">0</h2>
+                    <small>Within normal BMI range</small>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon orange">⌁</div>
+                    <p>Need Attention</p>
+                    <h2 id="attentionPatients">0</h2>
+                    <small>Flagged health indicators</small>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon purple">◈</div>
+                    <p>Average BMI</p>
+                    <h2 id="averageBMI">0</h2>
+                    <small>Across recorded patients</small>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <div class="panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Patient Overview</h3>
+                            <p>Patient health indicator distribution</p>
+                        </div>
+                    </div>
+                    <div class="chart-box">
+                        <canvas id="overviewChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Quick Actions</h3>
+                            <p>Manage patient information</p>
+                        </div>
+                    </div>
+                    <div class="quick-actions">
+                        <button onclick="navigate('addPatient')">＋ Add New Patient</button>
+                        <button onclick="navigate('patients')">♙ View Patient Records</button>
+                        <button onclick="navigate('analysis')">⌁ Health Analysis</button>
+                        <button onclick="navigate('reports')">▤ Generate Reports</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Recent Patients</h3>
+                        <p>Latest patient records</p>
+                    </div>
+                    <button class="text-btn" onclick="navigate('patients')">View All →</button>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Patient ID</th>
+                                <th>Name</th>
+                                <th>Age</th>
+                                <th>BMI</th>
+                                <th>Blood Pressure</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recentTable"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ADD PATIENT -->
+        <section id="addPatient" class="page hidden">
+            <div class="section-intro">
+                <h2 id="patientFormTitle">Add New Patient</h2>
+                <p>Enter patient information and health measurements.</p>
+            </div>
+
+            <div class="panel form-panel">
+                <form id="patientForm">
+                    <input type="hidden" id="editId">
+
+                    <h3 class="form-heading">Personal Information</h3>
+                    <div class="form-grid">
+                        <div class="field">
+                            <label>Full Name *</label>
+                            <input id="patientName" type="text" placeholder="Patient name" required>
+                        </div>
+                        <div class="field">
+                            <label>Age *</label>
+                            <input id="patientAge" type="number" min="1" max="120" placeholder="Age" required>
+                        </div>
+                        <div class="field">
+                            <label>Gender *</label>
+                            <select id="patientGender" required>
+                                <option value="">Select gender</option>
+                                <option>Male</option>
+                                <option>Female</option>
+                                <option>Other</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label>Phone Number</label>
+                            <input id="patientPhone" type="tel" placeholder="Phone number">
+                        </div>
+                    </div>
+
+                    <h3 class="form-heading">Health Information</h3>
+                    <div class="form-grid">
+                        <div class="field">
+                            <label>Height (cm) *</label>
+                            <input id="patientHeight" type="number" min="30" max="250" step="0.1" placeholder="e.g. 165" required>
+                        </div>
+                        <div class="field">
+                            <label>Weight (kg) *</label>
+                            <input id="patientWeight" type="number" min="1" max="500" step="0.1" placeholder="e.g. 60" required>
+                        </div>
+                        <div class="field">
+                            <label>Systolic BP (mmHg) *</label>
+                            <input id="patientSystolic" type="number" min="50" max="300" placeholder="e.g. 120" required>
+                        </div>
+                        <div class="field">
+                            <label>Diastolic BP (mmHg) *</label>
+                            <input id="patientDiastolic" type="number" min="30" max="200" placeholder="e.g. 80" required>
+                        </div>
+                        <div class="field">
+                            <label>Blood Glucose (mg/dL) *</label>
+                            <input id="patientGlucose" type="number" min="1" max="1000" placeholder="e.g. 100" required>
+                        </div>
+                        <div class="field">
+                            <label>Glucose Test Type *</label>
+                            <select id="patientGlucoseType" required>
+                                <option value="">Select test type</option>
+                                <option value="Fasting">Fasting</option>
+                                <option value="Random">Random</option>
+                                <option value="After meal">After meal</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label>Medical Notes</label>
+                        <textarea id="patientNotes" rows="4" placeholder="Enter additional notes (optional)"></textarea>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="reset" class="secondary-btn" onclick="resetPatientForm()">Clear Form</button>
+                        <button type="submit" class="primary-btn" id="savePatientBtn">Save Patient Record</button>
+                    </div>
+                    <p id="patientMessage" class="message"></p>
+                </form>
+            </div>
+        </section>
+
+        <!-- PATIENT RECORDS -->
+        <section id="patients" class="page hidden">
+            <div class="section-intro flex-between">
+                <div>
+                    <h2>Patient Records</h2>
+                    <p>View and manage registered patient information.</p>
+                </div>
+                <button class="primary-btn" onclick="navigate('addPatient')">＋ Add Patient</button>
+            </div>
+
+            <div class="panel">
+                <div class="search-bar">
+                    <input type="search" id="searchPatient" placeholder="Search by patient name or ID...">
+                    <select id="filterGender">
+                        <option value="">All Genders</option>
+                        <option>Male</option>
+                        <option>Female</option>
+                        <option>Other</option>
+                    </select>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Patient ID</th>
+                                <th>Name</th>
+                                <th>Age</th>
+                                <th>Gender</th>
+                                <th>BMI</th>
+                                <th>BP</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="patientTable"></tbody>
+                    </table>
+                </div>
+                <p id="recordCount" class="record-count"></p>
+            </div>
+        </section>
+
+        <!-- HEALTH ANALYSIS -->
+        <section id="analysis" class="page hidden">
+            <div class="section-intro">
+                <h2>Health Analysis</h2>
+                <p>Review calculated health indicators for individual patients.</p>
+            </div>
+
+            <div class="panel">
+                <div class="field">
+                    <label>Select Patient</label>
+                    <select id="analysisPatient">
+                        <option value="">Choose a patient</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="analysisResult" class="hidden">
+                <div class="analysis-header panel">
+                    <div>
+                        <small>HEALTH ANALYSIS REPORT</small>
+                        <h2 id="analysisName">Patient Name</h2>
+                        <p id="analysisDetails"></p>
+                    </div>
+                    <span class="analysis-symbol">♥</span>
+                </div>
+
+                <div class="analysis-grid">
+                    <div class="analysis-card">
+                        <span>BMI</span>
+                        <h2 id="analysisBMI">0</h2>
+                        <p id="bmiStatus" class="result-status"></p>
+                    </div>
+                    <div class="analysis-card">
+                        <span>Blood Pressure</span>
+                        <h2 id="analysisBP">0/0</h2>
+                        <p id="bpStatus" class="result-status"></p>
+                    </div>
+                    <div class="analysis-card">
+                        <span>Blood Glucose</span>
+                        <h2 id="analysisGlucose">0</h2>
+                        <p id="glucoseStatus" class="result-status"></p>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h3>Analysis Summary</h3>
+                    <div id="analysisSummary" class="summary-list"></div>
+                    <p class="disclaimer">Educational screening only. These calculations are not a diagnosis or a substitute for clinical assessment.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ANALYTICS -->
+        <section id="analytics" class="page hidden">
+            <div class="section-intro">
+                <h2>Health Analytics</h2>
+                <p>Visualize patient health measurements and record distribution.</p>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon blue">♙</div>
+                    <p>Male Patients</p>
+                    <h2 id="maleCount">0</h2>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon purple">♙</div>
+                    <p>Female Patients</p>
+                    <h2 id="femaleCount">0</h2>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon green">♥</div>
+                    <p>Average Weight</p>
+                    <h2 id="averageWeight">0</h2>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon orange">◈</div>
+                    <p>Average Age</p>
+                    <h2 id="averageAge">0</h2>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <div class="panel">
+                    <h3>BMI Distribution</h3>
+                    <div class="chart-box">
+                        <canvas id="bmiChart"></canvas>
+                    </div>
+                </div>
+                <div class="panel">
+                    <h3>Gender Distribution</h3>
+                    <div class="chart-box">
+                        <canvas id="genderChart"></canvas>
+                    </div>
+                </div>
+                <div class="panel">
+                    <h3>Blood Pressure Categories</h3>
+                    <div class="chart-box">
+                        <canvas id="bpChart"></canvas>
+                    </div>
+                </div>
+                <div class="panel">
+                    <h3>Glucose Test Categories</h3>
+                    <div class="chart-box">
+                        <canvas id="glucoseChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- REPORTS -->
+        <section id="reports" class="page hidden">
+            <div class="section-intro">
+                <h2>Patient Reports</h2>
+                <p>Generate and print patient health record summaries.</p>
+            </div>
+
+            <div class="panel">
+                <div class="flex-between">
+                    <div>
+                        <h3>Health Records Report</h3>
+                        <p class="muted">A summary of all recorded patients.</p>
+                    </div>
+                    <button class="primary-btn" onclick="window.print()">▤ Print Report</button>
+                </div>
+                <div class="report-summary" id="reportSummary"></div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Patient</th>
+                                <th>Age</th>
+                                <th>BMI</th>
+                                <th>BMI Category</th>
+                                <th>Blood Pressure</th>
+                                <th>Glucose</th>
+                            </tr>
+                        </thead>
+                        <tbody id="reportTable"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <footer>
+            <p>© 2026 HealthTrack | Patient Health Records Analyzer</p>
+            <p>Educational demonstration only · Not for clinical diagnosis</p>
+        </footer>
+    </main>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
